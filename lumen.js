@@ -1,4 +1,4 @@
-/* Lumen for Lampa v0.1.1 | No dependencies or network requests. */
+/* Lumen for Lampa v0.2.0 | Home banner from the native catalog. */
 (function () {
     'use strict';
     var app = window.Lampa;
@@ -64,8 +64,107 @@
         "body.lumen-ui .player-panel .selector.focus,body.lumen-ui .player-panel-iptv-item.focus{outline:.16em solid var(--lu-focus);outline-offset:.13em}",
         "body.lumen-ui .settings-param.focus:before,body.lumen-ui .selectbox-item.focus:before{border-color:transparent}",
         "@media (max-width:720px){body.lumen-ui .full-start-new__title,body.lumen-ui .full-start__title{font-size:2.55em}body.lumen-ui .full-start-new__description{width:100%}body.lumen-ui .items-line__title{font-size:1.45em}body.lumen-ui .navigation-bar{padding-bottom:max(.65em,env(safe-area-inset-bottom))}}",
+        "body:not(.lumen-ui) .items-line--type-lumen-hero{display:none}",
+        "body.lumen-ui .items-line--type-lumen-hero{padding-bottom:1.75em}",
+        "body.lumen-ui .items-line--type-lumen-hero .scroll__content{padding:0 1.5em}",
+        "body.lumen-ui .items-line--type-lumen-hero .card.lumen-hero{position:relative;display:flex;align-items:flex-end;box-sizing:border-box;overflow:hidden;width:100%;margin:0;padding:0;min-height:clamp(16rem,42vh,28rem);border-radius:var(--lu-radius);background:#19251d;color:var(--lu-ink);box-shadow:var(--lu-shade);isolation:isolate}",
+        "body.lumen-ui .lumen-hero .card__view,body.lumen-ui .lumen-hero .card__title,body.lumen-ui .lumen-hero .card__age,body.lumen-ui .lumen-hero .card__vote{display:none}",
+        "body.lumen-ui .lumen-hero__art,body.lumen-ui .lumen-hero:before{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}",
+        "body.lumen-ui .lumen-hero__art{z-index:-2;object-fit:cover;object-position:70% 42%}",
+        "body.lumen-ui .lumen-hero:before{content:'';z-index:-1;background:linear-gradient(90deg,rgba(11,17,13,.98),rgba(11,17,13,.85) 39%,rgba(11,17,13,.1) 76%),linear-gradient(0deg,#0b110d,transparent 58%)}",
+        "body.lumen-ui .lumen-hero__copy{display:block;position:relative;width:100%;max-width:38em;padding:1.65em 2em 1.8em}",
+        "body.lumen-ui .lumen-hero__title{font-size:clamp(1.8rem,4.2vw,4.4rem);font-weight:720;letter-spacing:-.033em;line-height:1.05;margin:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}",
+        "body.lumen-ui .lumen-hero__year{display:block;margin-top:.5em;color:var(--lu-muted);font-variant-numeric:tabular-nums}",
+        "body.lumen-ui .lumen-hero__plot{font-size:1em;line-height:1.44;margin:.65em 0 0;max-width:39ch;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}",
+        "body.lumen-ui .lumen-hero__open{display:inline-block;margin-top:1em;padding:.6em 1em;color:var(--lu-onfocus);background:var(--lu-focus);border-radius:.5em;font-weight:700}",
+        "body.lumen-ui .items-line--type-lumen-hero .lumen-hero.focus,body.lumen-ui .items-line--type-lumen-hero .lumen-hero:focus-visible{outline:.19em solid var(--lu-focus);outline-offset:-.19em}",
+        "@media(max-width:720px){body.lumen-ui .items-line--type-lumen-hero .scroll__content{padding:0 1em}body.lumen-ui .items-line--type-lumen-hero .card.lumen-hero{min-height:clamp(16rem,45vh,22rem)}body.lumen-ui .lumen-hero:before{background:linear-gradient(0deg,#0b110d 10%,rgba(11,17,13,.92) 42%,rgba(11,17,13,.04) 92%)}body.lumen-ui .lumen-hero__copy{padding:1em}body.lumen-ui .lumen-hero__plot{-webkit-line-clamp:2}}",
         "@media (prefers-reduced-motion:reduce){body.lumen-ui .card__view:after{transition:none}}"
     ].join('\n');
+
+    function themeEnabled() {
+        var value = app.Storage.get(key, true);
+        return value !== false && value !== 'false' && value !== '0' && value !== 0;
+    }
+
+    function featured(rows) {
+        for (var i = 0; i < rows.length; i++) {
+            var cards = rows[i] && rows[i].results;
+            if (!Array.isArray(cards)) continue;
+            for (var j = 0; j < cards.length; j++) {
+                var card = cards[j];
+                if (card && card.id && !card.adult && (card.title || card.name) &&
+                    (card.backdrop_path || card.background_image) &&
+                    (card.media_type === 'movie' || card.media_type === 'tv' ||
+                    (!card.media_type && (card.release_date || card.first_air_date)))) {
+                    return {title: '', results: [Object.assign({}, card, {params: {}})],
+                        params: {type: 'lumen-hero', scroll: {horizontal: false}},
+                        total_pages: 1};
+                }
+            }
+        }
+    }
+
+    function addHomeBanner() {
+        if (!app.Api || typeof app.Api.main !== 'function' || !app.Listener ||
+            typeof app.Listener.follow !== 'function') return;
+        var main = app.Api.main;
+        app.Api.main = function (params, complete) {
+            var args = Array.prototype.slice.call(arguments);
+            if (params && params.component === 'main' && !params.genres && !params.keywords &&
+                typeof complete === 'function' && themeEnabled()) {
+                args[1] = function (rows) {
+                    var banner = themeEnabled() && Array.isArray(rows) && featured(rows);
+                    return complete.call(this, banner ? [banner].concat(rows) : rows);
+                };
+            }
+            return main.apply(this, args);
+        };
+
+        // This is a regular Lampa card, not a second focus controller.
+        app.Listener.follow('line', function (event) {
+            if ((event.type !== 'create' && event.type !== 'visible') ||
+                !event.params || event.params.type !== 'lumen-hero' || !event.line ||
+                typeof event.line.render !== 'function') return;
+            var root = event.line.render(true);
+            var card = root && root.querySelector && root.querySelector('.card');
+            var data = event.data && event.data.results[0];
+            if (!card || !data || card.classList.contains('lumen-hero')) return;
+
+            var title = data.title || data.name;
+            var action = app.Storage.get('language', 'ru') === 'ru' ? 'Открыть карточку' : 'Open details';
+            card.classList.add('lumen-hero');
+            card.setAttribute('aria-label', title + ' · ' + action);
+
+            var image = document.createElement('img');
+            image.className = 'lumen-hero__art';
+            image.alt = '';
+            image.onerror = function () { image.remove(); };
+            var raw = data.background_image;
+            if (typeof data.backdrop_path === 'string' && /^\/[a-zA-Z0-9._-]+$/.test(data.backdrop_path) &&
+                typeof app.Api.img === 'function') raw = app.Api.img(data.backdrop_path, 'w1280');
+            if (typeof raw === 'string' && /^https?:\/\//i.test(raw)) {
+                image.src = raw;
+                card.appendChild(image);
+            }
+
+            var copy = document.createElement('div');
+            copy.className = 'lumen-hero__copy';
+            function line(tag, kind, value) {
+                if (!value) return;
+                var node = document.createElement(tag);
+                node.className = 'lumen-hero__' + kind;
+                node.textContent = value;
+                copy.appendChild(node);
+            }
+            line('h1', 'title', title);
+            var date = String(data.release_date || data.first_air_date || '');
+            line('span', 'year', /^\d{4}/.test(date) ? date.slice(0, 4) : '');
+            line('p', 'plot', data.overview);
+            line('span', 'open', action);
+            card.appendChild(copy);
+        });
+    }
 
     function init() {
         if (document.getElementById('lumen-ui-style')) return;
@@ -75,9 +174,10 @@
         document.head.appendChild(style);
 
         function apply() {
-            var value = app.Storage.get(key, true);
-            document.body.classList.toggle('lumen-ui', value !== false && value !== 'false' && value !== '0' && value !== 0);
+            document.body.classList.toggle('lumen-ui', themeEnabled());
         }
+
+        addHomeBanner();
 
         app.SettingsApi.addComponent({
             component: 'lumen_ui', name: 'Lumen',
@@ -86,8 +186,15 @@
         app.SettingsApi.addParam({
             component: 'lumen_ui',
             param: {name: key, type: 'trigger', 'default': true},
-            field: {name: 'Оформление Lumen', description: 'Выключите, чтобы сразу вернуть исходный вид Lampa.'},
-            onChange: apply
+            field: {name: 'Оформление Lumen', description: 'Оформление главной, каталога и карточек. При переключении главная обновится.'},
+            onChange: function () {
+                apply();
+                var screens = app.Activity && typeof app.Activity.all === 'function' && app.Activity.all();
+                if (Array.isArray(screens)) screens.forEach(function (screen) {
+                    if (screen.component === 'main' && screen.activity &&
+                        typeof screen.activity.refresh === 'function') screen.activity.refresh();
+                });
+            }
         });
         apply();
     }

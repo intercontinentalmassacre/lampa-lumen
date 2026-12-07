@@ -57,3 +57,58 @@ test('when loaded outside Lampa nothing is injected', () => {
     f.run();
     assert.equal(f.styles.length, 0);
 });
+
+test('home prepends one native row and preserves the source and next-page callback', () => {
+    const f = fixture(true);
+    const card = {id: 42, media_type: 'movie', title: 'Movie', backdrop_path: '/movie.jpg', source: 'tmdb'};
+    const rows = [{title: 'Catalog', results: [
+        {...card, id: 1, adult: true}, {...card, id: 2, media_type: 'person'}, card
+    ]}];
+    const next = () => {};
+    const failure = () => {};
+    f.window.Lampa.Api = {main(params, complete, onError) {
+        assert.equal(onError, failure);
+        complete(rows);
+        return next;
+    }};
+    f.run();
+    const main = f.window.Lampa.Api.main;
+    assert.equal(main({component:'main'}, result => {
+        assert.equal(result.length, 2);
+        assert.equal(result[1], rows[0]);
+        assert.equal(result[0].params.type, 'lumen-hero');
+        assert.equal(result[0].results[0].id, 42);
+        assert.equal(result[0].results[0].source, 'tmdb');
+        assert.notEqual(result[0].results[0], card);
+        assert.equal(card.params, undefined);
+    }, failure), next);
+    assert.equal(rows.length, 1);
+    for (const params of [{component:'category'}, {component:'main', genres:[1]}]) {
+        main(params, result => assert.equal(result, rows), failure);
+    }
+    f.storage.value = false;
+    f.params[0].onChange();
+    main({component:'main'}, result => assert.equal(result, rows), failure);
+});
+
+test('if catalog has no eligible backdrop the native rows are unchanged', () => {
+    const f = fixture(true);
+    const rows = [null, {results:[{id:1,title:'No art',media_type:'movie'}]}];
+    f.window.Lampa.Api = {main(params, next) { next(rows); }};
+    f.run();
+    f.window.Lampa.Api.main({component:'main'}, result => assert.equal(result, rows));
+});
+
+test('theme toggle asks Lampa to rebuild home, not a movie or player', () => {
+    const f = fixture(true);
+    let home = 0, movie = 0;
+    f.window.Lampa.Activity = {all: () => [
+        {component:'main',activity:{refresh(){home++;}}},
+        {component:'full',activity:{refresh(){movie++;}}}
+    ]};
+    f.run();
+    f.storage.value = false;
+    f.params[0].onChange();
+    assert.equal(home, 1);
+    assert.equal(movie, 0);
+});
