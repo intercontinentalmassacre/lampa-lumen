@@ -1,4 +1,4 @@
-/* Lumen for Lampa v0.2.0 | Home banner from the native catalog. */
+/* Lumen for Lampa v0.3.0 | Featured Home shelf from the native catalog. */
 (function () {
     'use strict';
     var app = window.Lampa;
@@ -67,7 +67,10 @@
         "body:not(.lumen-ui) .items-line--type-lumen-hero{display:none}",
         "body.lumen-ui .items-line--type-lumen-hero{padding-bottom:1.75em}",
         "body.lumen-ui .items-line--type-lumen-hero .scroll__content{padding:0 1.5em}",
-        "body.lumen-ui .items-line--type-lumen-hero .card.lumen-hero{position:relative;display:flex;align-items:flex-end;box-sizing:border-box;overflow:hidden;width:100%;margin:0;padding:0;min-height:clamp(16rem,42vh,28rem);border-radius:var(--lu-radius);background:#19251d;color:var(--lu-ink);box-shadow:var(--lu-shade);isolation:isolate}",
+        "body.lumen-ui .items-line--type-lumen-hero .mapping--line{display:flex;align-items:stretch;gap:1em}",
+        "body.lumen-ui .items-line--type-lumen-hero .scroll--horizontal{scroll-snap-type:x mandatory;scroll-padding-inline:1.5em}",
+        "body.lumen-ui .items-line--type-lumen-hero .scroll--horizontal .lumen-hero{scroll-snap-align:start}",
+        "body.lumen-ui .items-line--type-lumen-hero .card.lumen-hero{position:relative;display:flex;align-items:flex-end;box-sizing:border-box;overflow:hidden;width:100%;flex:0 0 100%;margin:0;padding:0;min-height:clamp(16rem,42vh,28rem);border-radius:var(--lu-radius);background:#19251d;color:var(--lu-ink);box-shadow:var(--lu-shade);isolation:isolate}",
         "body.lumen-ui .lumen-hero .card__view,body.lumen-ui .lumen-hero .card__title,body.lumen-ui .lumen-hero .card__age,body.lumen-ui .lumen-hero .card__vote{display:none}",
         "body.lumen-ui .lumen-hero__art,body.lumen-ui .lumen-hero:before{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}",
         "body.lumen-ui .lumen-hero__art{z-index:-2;object-fit:cover;object-position:70% 42%}",
@@ -77,8 +80,10 @@
         "body.lumen-ui .lumen-hero__year{display:block;margin-top:.5em;color:var(--lu-muted);font-variant-numeric:tabular-nums}",
         "body.lumen-ui .lumen-hero__plot{font-size:1em;line-height:1.44;margin:.65em 0 0;max-width:39ch;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}",
         "body.lumen-ui .lumen-hero__open{display:inline-block;margin-top:1em;padding:.6em 1em;color:var(--lu-onfocus);background:var(--lu-focus);border-radius:.5em;font-weight:700}",
+        "body.lumen-ui .lumen-hero__paging{position:absolute;right:1.25em;bottom:1.2em;display:flex;align-items:center;gap:.45em;padding:.35em .6em;border-radius:.35em;background:rgba(11,17,13,.9);font-size:.87em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}",
+        "body.lumen-ui .lumen-hero__paging .current{color:var(--lu-focus);font-weight:700}",
         "body.lumen-ui .items-line--type-lumen-hero .lumen-hero.focus,body.lumen-ui .items-line--type-lumen-hero .lumen-hero:focus-visible{outline:.19em solid var(--lu-focus);outline-offset:-.19em}",
-        "@media(max-width:720px){body.lumen-ui .items-line--type-lumen-hero .scroll__content{padding:0 1em}body.lumen-ui .items-line--type-lumen-hero .card.lumen-hero{min-height:clamp(16rem,45vh,22rem)}body.lumen-ui .lumen-hero:before{background:linear-gradient(0deg,#0b110d 10%,rgba(11,17,13,.92) 42%,rgba(11,17,13,.04) 92%)}body.lumen-ui .lumen-hero__copy{padding:1em}body.lumen-ui .lumen-hero__plot{-webkit-line-clamp:2}}",
+        "@media(max-width:720px){body.lumen-ui .items-line--type-lumen-hero .scroll__content{padding:0 1em}body.lumen-ui .items-line--type-lumen-hero .scroll--horizontal{scroll-padding-inline:1em}body.lumen-ui .lumen-hero__paging{right:.85em;bottom:.95em}body.lumen-ui .items-line--type-lumen-hero .card.lumen-hero{min-height:clamp(16rem,45vh,22rem)}body.lumen-ui .lumen-hero:before{background:linear-gradient(0deg,#0b110d 10%,rgba(11,17,13,.92) 42%,rgba(11,17,13,.04) 92%)}body.lumen-ui .lumen-hero__copy{padding:1em}body.lumen-ui .lumen-hero__plot{-webkit-line-clamp:2}}",
         "@media (prefers-reduced-motion:reduce){body.lumen-ui .card__view:after{transition:none}}"
     ].join('\n');
 
@@ -88,21 +93,39 @@
     }
 
     function featured(rows) {
-        for (var i = 0; i < rows.length; i++) {
-            var cards = rows[i] && rows[i].results;
-            if (!Array.isArray(cards)) continue;
-            for (var j = 0; j < cards.length; j++) {
-                var card = cards[j];
-                if (card && card.id && !card.adult && (card.title || card.name) &&
-                    (card.backdrop_path || card.background_image) &&
-                    (card.media_type === 'movie' || card.media_type === 'tv' ||
-                    (!card.media_type && (card.release_date || card.first_air_date)))) {
-                    return {title: '', results: [Object.assign({}, card, {params: {}})],
-                        params: {type: 'lumen-hero', scroll: {horizontal: false}},
-                        total_pages: 1};
+        var nowTitle = app.Lang && typeof app.Lang.translate === 'function' &&
+            app.Lang.translate('title_now_watch');
+        var now = rows.filter(function (row) {
+            return row && (/^(tmdb|cub)_now_watch$/.test(row.row_name || '') ||
+                (row.title && (row.title === nowTitle ||
+                /^(сейчас смотрят|watching now)$/i.test(String(row.title).trim()))));
+        });
+
+        function pick(list, limit, moviesOnly) {
+            var results = [], ids = {};
+            for (var i = 0; i < list.length && results.length < limit; i++) {
+                var cards = list[i] && list[i].results;
+                if (!Array.isArray(cards)) continue;
+                for (var j = 0; j < cards.length && results.length < limit; j++) {
+                    var card = cards[j];
+                    if (!card || !card.id || card.adult || !(card.title || card.name) ||
+                        !(card.backdrop_path || card.background_image)) continue;
+                    var kind = card.media_type || (card.first_air_date ? 'tv' : card.release_date ? 'movie' : '');
+                    var id = [card.source, kind, card.id].join(':');
+                    if ((kind !== 'movie' && (moviesOnly || kind !== 'tv')) || ids[id]) continue;
+                    ids[id] = true;
+                    results.push(Object.assign({}, card, {params: {}}));
                 }
             }
+            return results;
         }
+
+        var cards = pick(now, 4, true);
+        if (!cards.length) cards = pick(rows, 1, false);
+        if (cards.length) return {title: '', results: cards,
+            params: {type: 'lumen-hero', scroll: {horizontal: cards.length > 1, over: true},
+                items: {mapping: 'line', align_left: true, view: 4}},
+            total_pages: 1};
     }
 
     function addHomeBanner() {
@@ -127,43 +150,61 @@
                 !event.params || event.params.type !== 'lumen-hero' || !event.line ||
                 typeof event.line.render !== 'function') return;
             var root = event.line.render(true);
-            var card = root && root.querySelector && root.querySelector('.card');
-            var data = event.data && event.data.results[0];
-            if (!card || !data || card.classList.contains('lumen-hero')) return;
-
-            var title = data.title || data.name;
-            var action = app.Storage.get('language', 'ru') === 'ru' ? 'Открыть карточку' : 'Open details';
-            card.classList.add('lumen-hero');
-            card.setAttribute('aria-label', title + ' · ' + action);
-
-            var image = document.createElement('img');
-            image.className = 'lumen-hero__art';
-            image.alt = '';
-            image.onerror = function () { image.remove(); };
-            var raw = data.background_image;
-            if (typeof data.backdrop_path === 'string' && /^\/[a-zA-Z0-9._-]+$/.test(data.backdrop_path) &&
-                typeof app.Api.img === 'function') raw = app.Api.img(data.backdrop_path, 'w1280');
-            if (typeof raw === 'string' && /^https?:\/\//i.test(raw)) {
-                image.src = raw;
-                card.appendChild(image);
+            if (!root || !root.querySelectorAll || !event.data) return;
+            var items = event.data.results;
+            var cards = root.querySelectorAll('.card');
+            for (var i = 0; i < cards.length; i++) {
+                if (items[i] && !cards[i].classList.contains('lumen-hero'))
+                    renderFeatured(cards[i], items[i], i, items.length);
             }
-
-            var copy = document.createElement('div');
-            copy.className = 'lumen-hero__copy';
-            function line(tag, kind, value) {
-                if (!value) return;
-                var node = document.createElement(tag);
-                node.className = 'lumen-hero__' + kind;
-                node.textContent = value;
-                copy.appendChild(node);
-            }
-            line('h1', 'title', title);
-            var date = String(data.release_date || data.first_air_date || '');
-            line('span', 'year', /^\d{4}/.test(date) ? date.slice(0, 4) : '');
-            line('p', 'plot', data.overview);
-            line('span', 'open', action);
-            card.appendChild(copy);
         });
+    }
+
+    function renderFeatured(card, data, index, total) {
+        var title = data.title || data.name;
+        var action = app.Storage.get('language', 'ru') === 'ru' ? 'Открыть карточку' : 'Open details';
+        card.classList.add('lumen-hero');
+        card.setAttribute('aria-label', title + ' · ' + action + (total > 1 ? ' · ' + (index + 1) + '/' + total : ''));
+
+        var image = document.createElement('img');
+        if (index) image.loading = 'lazy';
+        image.className = 'lumen-hero__art';
+        image.alt = '';
+        image.onerror = function () { image.remove(); };
+        var raw = data.background_image;
+        if (typeof data.backdrop_path === 'string' && /^\/[a-zA-Z0-9._-]+$/.test(data.backdrop_path) &&
+            typeof app.Api.img === 'function') raw = app.Api.img(data.backdrop_path, 'w1280');
+        if (typeof raw === 'string' && /^https?:\/\//i.test(raw)) {
+            image.src = raw;
+            card.appendChild(image);
+        }
+
+        var copy = document.createElement('div');
+        copy.className = 'lumen-hero__copy';
+        function line(tag, kind, value) {
+            if (!value) return;
+            var node = document.createElement(tag);
+            node.className = 'lumen-hero__' + kind;
+            node.textContent = value;
+            copy.appendChild(node);
+        }
+        line('h1', 'title', title);
+        var date = String(data.release_date || data.first_air_date || '');
+        line('span', 'year', /^\d{4}/.test(date) ? date.slice(0, 4) : '');
+        line('p', 'plot', data.overview);
+        line('span', 'open', action);
+        card.appendChild(copy);
+        if (total > 1) {
+            var paging = document.createElement('span');
+            var current = document.createElement('span');
+            paging.className = 'lumen-hero__paging';
+            paging.setAttribute('aria-hidden', 'true');
+            current.className = 'current';
+            current.textContent = String(index + 1);
+            paging.appendChild(current);
+            paging.appendChild(document.createTextNode(' / ' + total));
+            card.appendChild(paging);
+        }
     }
 
     function init() {

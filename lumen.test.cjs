@@ -112,3 +112,40 @@ test('theme toggle asks Lampa to rebuild home, not a movie or player', () => {
     assert.equal(home, 1);
     assert.equal(movie, 0);
 });
+
+test('spotlight prefers the native Watching Now row and takes at most four distinct films', () => {
+    const f = fixture(true);
+    function film(id, extra) { return {id, media_type:'movie', title:'Title '+id, backdrop_path:'/wide.jpg', ...extra}; }
+    const rows = [
+        {title:'Popular',results:[film(99)]},
+        {row_name:'cub_now_watch',title:'Localized label',results:[
+            film(1,{media_type:'tv'}),film(2,{adult:true}),film(3,{backdrop_path:''}),
+            film(4),film(4),film(5),film(6),film(7),film(8)
+        ]}
+    ];
+    f.window.Lampa.Api = {main(params, next) { next(rows); }};
+    f.run();
+    f.window.Lampa.Api.main({component:'main'}, result => {
+        assert.equal(result.length, 3);
+        assert.equal(result[1], rows[0]);
+        assert.equal(result[2], rows[1]);
+        assert.deepEqual(Array.from(result[0].results, c => c.id),[4,5,6,7]);
+        assert.equal(result[0].params.scroll.horizontal,true);
+    });
+});
+
+test('older localized lists work, and an unavailable Watching Now falls back to one entry', () => {
+    const f = fixture(true);
+    const movie={id:1,title:'Film',release_date:'2026-01-02',backdrop_path:'/film.jpg'};
+    const general={title:'New',results:[{...movie,id:10}]};
+    let now={title:'En ce moment',results:[movie,{...movie,id:2}]};
+    f.window.Lampa.Lang={translate:key=>key==='title_now_watch'?'En ce moment':key};
+    f.window.Lampa.Api={main(params, complete){ complete([general,now]); }};
+    f.run();
+    f.window.Lampa.Api.main({component:'main'}, r => assert.deepEqual(Array.from(r[0].results,c=>c.id),[1,2]));
+    now={...now,results:[{...movie, adult:true}]};
+    f.window.Lampa.Api.main({component:'main'}, r => {
+        assert.deepEqual(Array.from(r[0].results,c=>c.id),[10]);
+        assert.equal(r[0].params.scroll.horizontal,false);
+    });
+});
