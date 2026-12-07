@@ -1,10 +1,10 @@
-/* Lumen for Lampa v0.3.0 | Featured Home shelf from the native catalog. */
+/* Lumen for Lampa v0.4.0 | Acrylic surfaces and Home controls. */
 (function () {
     'use strict';
     var app = window.Lampa;
     if (!app || window.lumenLampa) return;
     window.lumenLampa = true;
-    var key = 'lumen_ui_enabled';
+    var key = 'lumen_ui_enabled', motionKey = 'lumen_hero_rotate', acrylicKey = 'lumen_acrylic';
     var css = [
         "/* Surface tokens, dark-room readability, and reversible scoping. */",
         "body.lumen-ui{--lu-base:#101412;--lu-rail:#151c18;--lu-panel:#1c2720;--lu-surface:#253229;--lu-edge:#45544a;--lu-ink:#f4f8f3;--lu-muted:#b1c1b6;--lu-focus:#a9ef72;--lu-onfocus:#11220c;--lu-radius:.74em;--lu-shade:0 .55em 1.65em rgba(0,0,0,.4);background:var(--lu-base)!important;color:var(--lu-ink);color-scheme:dark;accent-color:var(--lu-focus);caret-color:var(--lu-focus)}",
@@ -68,7 +68,7 @@
         "body.lumen-ui .items-line--type-lumen-hero{padding-bottom:1.75em}",
         "body.lumen-ui .items-line--type-lumen-hero .scroll__content{padding:0 1.5em}",
         "body.lumen-ui .items-line--type-lumen-hero .mapping--line{display:flex;align-items:stretch;gap:1em}",
-        "body.lumen-ui .items-line--type-lumen-hero .scroll--horizontal{scroll-snap-type:x mandatory;scroll-padding-inline:1.5em}",
+        "body.lumen-ui .items-line--type-lumen-hero .scroll--horizontal{scroll-snap-type:x mandatory;scroll-padding-inline:1.5em;clip-path:inset(0 1.5em)}",
         "body.lumen-ui .items-line--type-lumen-hero .scroll--horizontal .lumen-hero{scroll-snap-align:start}",
         "body.lumen-ui .items-line--type-lumen-hero .card.lumen-hero{position:relative;display:flex;align-items:flex-end;box-sizing:border-box;overflow:hidden;width:100%;flex:0 0 100%;margin:0;padding:0;min-height:clamp(16rem,42vh,28rem);border-radius:var(--lu-radius);background:#19251d;color:var(--lu-ink);box-shadow:var(--lu-shade);isolation:isolate}",
         "body.lumen-ui .lumen-hero .card__view,body.lumen-ui .lumen-hero .card__title,body.lumen-ui .lumen-hero .card__age,body.lumen-ui .lumen-hero .card__vote{display:none}",
@@ -83,14 +83,32 @@
         "body.lumen-ui .lumen-hero__paging{position:absolute;right:1.25em;bottom:1.2em;display:flex;align-items:center;gap:.45em;padding:.35em .6em;border-radius:.35em;background:rgba(11,17,13,.9);font-size:.87em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}",
         "body.lumen-ui .lumen-hero__paging .current{color:var(--lu-focus);font-weight:700}",
         "body.lumen-ui .items-line--type-lumen-hero .lumen-hero.focus,body.lumen-ui .items-line--type-lumen-hero .lumen-hero:focus-visible{outline:.19em solid var(--lu-focus);outline-offset:-.19em}",
-        "@media(max-width:720px){body.lumen-ui .items-line--type-lumen-hero .scroll__content{padding:0 1em}body.lumen-ui .items-line--type-lumen-hero .scroll--horizontal{scroll-padding-inline:1em}body.lumen-ui .lumen-hero__paging{right:.85em;bottom:.95em}body.lumen-ui .items-line--type-lumen-hero .card.lumen-hero{min-height:clamp(16rem,45vh,22rem)}body.lumen-ui .lumen-hero:before{background:linear-gradient(0deg,#0b110d 10%,rgba(11,17,13,.92) 42%,rgba(11,17,13,.04) 92%)}body.lumen-ui .lumen-hero__copy{padding:1em}body.lumen-ui .lumen-hero__plot{-webkit-line-clamp:2}}",
+        "@media(max-width:720px){body.lumen-ui .items-line--type-lumen-hero .scroll__content{padding:0 1em}body.lumen-ui .items-line--type-lumen-hero .scroll--horizontal{scroll-padding-inline:1em;clip-path:inset(0 1em)}body.lumen-ui .lumen-hero__paging{right:.85em;bottom:.95em}body.lumen-ui .items-line--type-lumen-hero .card.lumen-hero{min-height:clamp(16rem,45vh,22rem)}body.lumen-ui .lumen-hero:before{background:linear-gradient(0deg,#0b110d 10%,rgba(11,17,13,.92) 42%,rgba(11,17,13,.04) 92%)}body.lumen-ui .lumen-hero__copy{padding:1em}body.lumen-ui .lumen-hero__plot{-webkit-line-clamp:2}}",
+        "body.lumen-ui:not(.lumen-home) .head__action.lumen-shortcut,body:not(.lumen-ui) .head__action.lumen-shortcut{display:none}",
+        "body.lumen-ui.lumen-home .head__action.lumen-shortcut{gap:.44em;width:auto;padding:0 .72em;white-space:nowrap}",
+        "body.lumen-ui .head__action.lumen-shortcut span{font-size:.77em;font-weight:650}",
+        "body.lumen-ui .head__action.lumen-shortcut svg{width:1.04em;height:1.04em;flex:none}",
+        ".head__action .lumen-search-label{display:none}",
+        "@media(min-width:851px){body.lumen-ui.lumen-home .head__action.open--search:not(.hide){order:-1;gap:.44em;width:auto;padding:0 .72em}body.lumen-ui.lumen-home .head__action.open--search svg{width:1.04em;height:1.04em;flex:none}body.lumen-ui.lumen-home .head__action .lumen-search-label{display:inline;font-size:.77em;font-weight:650;white-space:nowrap}}",
+        "body.lumen-ui .head__action.lumen-shortcut[hidden]{display:none}",
+        "@media(max-width:850px){body.lumen-ui.lumen-home .head__action.lumen-shortcut{display:none}}",
+        "body.lumen-ui.lumen-acrylic{--lu-acrylic-panel:rgba(22,32,27,.91);--lu-acrylic-highlight:rgba(227,247,233,.1)}",
+        "body.lumen-ui.lumen-acrylic .background:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 82% -8%,rgba(113,169,143,.26),transparent 58%),radial-gradient(ellipse at 0% 50%,rgba(94,147,118,.13),transparent 62%),linear-gradient(155deg,rgba(18,30,25,.73),rgba(12,18,15,.95) 75%)}",
+        "body.lumen-ui.lumen-acrylic .head,body.lumen-ui.lumen-acrylic .navigation-bar__body,body.lumen-ui.lumen-acrylic .settings__content,body.lumen-ui.lumen-acrylic .selectbox__content,body.lumen-ui.lumen-acrylic .modal__content,body.lumen-ui.lumen-acrylic .noty__body{background:linear-gradient(136deg,rgba(175,223,195,.10),transparent 60%),var(--lu-acrylic-panel)!important;box-shadow:inset 0 1px var(--lu-acrylic-highlight),var(--lu-shade)}",
+        "body.lumen-ui.lumen-acrylic .wrap__left{background:linear-gradient(152deg,rgba(136,181,155,.13),transparent 68%),var(--lu-acrylic-panel)}",
+        "body.lumen-ui.lumen-acrylic .head__action:not(.focus):not(.hover){background:rgba(195,237,214,.085);box-shadow:inset 0 0 0 1px var(--lu-acrylic-highlight)}",
+        "@supports ((backdrop-filter:blur(13px)) or (-webkit-backdrop-filter:blur(13px))){body.lumen-ui.lumen-acrylic{--lu-acrylic-panel:rgba(20,29,25,.78)}body.lumen-ui.lumen-acrylic .head,body.lumen-ui.lumen-acrylic .navigation-bar__body,body.lumen-ui.lumen-acrylic .settings__content,body.lumen-ui.lumen-acrylic .selectbox__content,body.lumen-ui.lumen-acrylic .modal__content{-webkit-backdrop-filter:blur(13px) saturate(115%);backdrop-filter:blur(13px) saturate(115%)}}",
+        "body.lumen-ui .items-line--type-lumen-hero .scroll--horizontal .scroll__body:not(.notransition):not(.transition-reset){transition:transform .48s cubic-bezier(.16,1,.3,1)}",
+        "@media(prefers-reduced-motion:reduce){body.lumen-ui .items-line--type-lumen-hero .scroll--horizontal .scroll__body{transition:none!important}}",
         "@media (prefers-reduced-motion:reduce){body.lumen-ui .card__view:after{transition:none}}"
     ].join('\n');
 
-    function themeEnabled() {
-        var value = app.Storage.get(key, true);
+    function enabled(setting) {
+        var value = app.Storage.get(setting, true);
         return value !== false && value !== 'false' && value !== '0' && value !== 0;
     }
+
+    function themeEnabled() { return enabled(key); }
 
     function featured(rows) {
         var nowTitle = app.Lang && typeof app.Lang.translate === 'function' &&
@@ -128,6 +146,137 @@
             total_pages: 1};
     }
 
+    function promoteContinue(rows) {
+        var title = app.Lang && typeof app.Lang.translate === 'function' && app.Lang.translate('title_continue');
+        for (var i = 0; i < rows.length; i++) {
+            var row = rows[i];
+            if (!row || !Array.isArray(row.results) || !row.results.length) continue;
+            if (row.row_name === 'continue_watch' ||
+                (!row.row_name && row.title && (row.title === title ||
+                    /^(продолжить просмотр|continue watching)$/i.test(String(row.title).trim()))))
+                return i ? [row].concat(rows.slice(0, i), rows.slice(i + 1)) : rows;
+        }
+        return rows;
+    }
+
+    function onHome() {
+        var current = app.Activity && typeof app.Activity.active === 'function' && app.Activity.active();
+        return current && current.component === 'main' && !current.genres && !current.keywords;
+    }
+
+    function watchInput() {
+        if (!document.addEventListener) return;
+        function stop(event) {
+            if (event.type === 'keydown' && !/^(Arrow|Enter|Escape|Backspace|Tab| |GoBack|Unidentified)/.test(event.key || '') &&
+                [13, 27, 8, 9, 32, 37, 38, 39, 40, 10009, 461].indexOf(event.keyCode) < 0) return;
+            if (!onHome()) return;
+            var row = document.querySelector('.activity--active .items-line--type-lumen-hero');
+            if (row && row.lumenStop) row.lumenStop();
+        }
+        ['keydown', 'pointerdown', 'touchstart', 'wheel'].forEach(function (name) {
+            document.addEventListener(name, stop, {capture: true, passive: true});
+        });
+    }
+
+    function rotate(root, cards, nativeLine) {
+        if (root.lumenStop || cards.length < 2) return;
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+        var rail = root.querySelector('.scroll--horizontal');
+        if (!rail) return;
+        var timer, stopped = false, direction = 1;
+        root.lumenStop = function () {
+            stopped = true;
+            window.clearTimeout(timer);
+        };
+
+        function schedule() { if (!stopped) timer = window.setTimeout(advance, 7000); }
+        function advance() {
+            if (stopped) return;
+            if (!themeEnabled() || !enabled(motionKey) || (reduced && reduced.matches) ||
+                document.hidden || !onHome() || !root.closest('.activity--active')) return schedule();
+            var bounds = rail.getBoundingClientRect();
+            if (bounds.top < 0 || bounds.bottom > window.innerHeight + 1) return schedule();
+            var ctl = app.Controller;
+            var tv = app.Platform && typeof app.Platform.screen === 'function' && app.Platform.screen('tv');
+            var active = ctl && typeof ctl.enabled === 'function' && ctl.enabled();
+            if (tv && (!ctl || typeof ctl.own !== 'function' || !ctl.own(nativeLine))) return schedule();
+            if (!tv && active && active.name && ['content', 'items_line'].indexOf(active.name) < 0) return schedule();
+            var index = -1;
+            for (var i = 0; i < cards.length; i++) {
+                if (tv && cards[i].classList.contains('focus')) { index = i; break; }
+            }
+            if (!tv) {
+                var deltas = Array.from(cards, function (card) { return Math.abs(card.offsetLeft - cards[0].offsetLeft - rail.scrollLeft); });
+                index = deltas.indexOf(Math.min.apply(Math, deltas));
+            }
+            if (index < 0) return schedule();
+            if (index === cards.length - 1) direction = -1;
+            if (index === 0) direction = 1;
+            var next = cards[index + direction];
+            if (tv) {
+                if (typeof ctl.collectionFocus === 'function') ctl.collectionFocus(next, rail);
+            } else if (typeof rail.scrollTo === 'function') {
+                rail.scrollTo({left: next.offsetLeft - cards[0].offsetLeft, behavior: 'smooth'});
+            }
+            schedule();
+        }
+
+        root.addEventListener('mouseenter', root.lumenStop);
+        schedule();
+    }
+
+    function addQuickAccess() {
+        if (!app.Head || typeof app.Head.addIcon !== 'function' || !app.Listener) return;
+        function nativeItem(selector) {
+            var menu = app.Menu && typeof app.Menu.render === 'function' && app.Menu.render();
+            var node = menu && (menu.querySelector ? menu : menu[0]);
+            return node && node.querySelector(selector);
+        }
+        function activate(entry) {
+            if (entry && app.Utils && typeof app.Utils.trigger === 'function')
+                app.Utils.trigger(entry, 'hover:enter');
+        }
+        function shortcut(label, icon, open) {
+            var result = app.Head.addIcon('<svg aria-hidden="true"><use xlink:href="#sprite-' + icon + '"></use></svg>', open);
+            var el = result && (result.appendChild ? result : result[0]);
+            if (!el) return;
+            el.classList.add('lumen-shortcut');
+            el.setAttribute('role', 'button');
+            el.setAttribute('aria-label', label);
+            var text = document.createElement('span');
+            text.textContent = label;
+            el.appendChild(text);
+            return el;
+        }
+        var ru = app.Storage.get('language', 'ru') === 'ru';
+        function favorite() { return nativeItem('[data-action="favorite"]'); }
+        function iptv() { return nativeItem('[data-action="iptv"]'); }
+        function showoff() { return app.Component && typeof app.Component.get === 'function' && app.Component.get('showoff_tv'); }
+        var tv = shortcut(ru ? 'ТВ' : 'TV', 'tv', function () {
+            if (showoff() && app.Activity && typeof app.Activity.push === 'function')
+                app.Activity.push({component: 'showoff_tv', title: 'ТВ RUTUBE', url: ''});
+            else activate(iptv());
+        });
+        var bookmarks = shortcut(ru ? 'Избранное' : 'Favorites', 'favorite', function () { activate(favorite()); });
+        function refreshBar() {
+            var home = !!onHome();
+            document.body.classList.toggle('lumen-home', home);
+            if (tv) tv.hidden = !(showoff() || iptv());
+            if (bookmarks) bookmarks.hidden = !favorite();
+            var search = document.querySelector('.head .open--search');
+            if (search && !search.querySelector('.lumen-search-label')) {
+                var label = document.createElement('span');
+                label.className = 'lumen-search-label';
+                label.textContent = ru ? 'Поиск' : 'Search';
+                search.appendChild(label);
+            }
+        }
+        app.Listener.follow('activity', function (event) {
+            if (event.type === 'start') refreshBar();
+        });
+        refreshBar();
+    }
+
     function addHomeBanner() {
         if (!app.Api || typeof app.Api.main !== 'function' || !app.Listener ||
             typeof app.Listener.follow !== 'function') return;
@@ -137,8 +286,10 @@
             if (params && params.component === 'main' && !params.genres && !params.keywords &&
                 typeof complete === 'function' && themeEnabled()) {
                 args[1] = function (rows) {
-                    var banner = themeEnabled() && Array.isArray(rows) && featured(rows);
-                    return complete.call(this, banner ? [banner].concat(rows) : rows);
+                    if (!themeEnabled() || !Array.isArray(rows)) return complete.call(this, rows);
+                    var banner = featured(rows);
+                    var ordered = promoteContinue(rows);
+                    return complete.call(this, banner ? [banner].concat(ordered) : ordered);
                 };
             }
             return main.apply(this, args);
@@ -146,17 +297,19 @@
 
         // This is a regular Lampa card, not a second focus controller.
         app.Listener.follow('line', function (event) {
-            if ((event.type !== 'create' && event.type !== 'visible') ||
-                !event.params || event.params.type !== 'lumen-hero' || !event.line ||
+            if (!event.params || event.params.type !== 'lumen-hero' || !event.line ||
                 typeof event.line.render !== 'function') return;
             var root = event.line.render(true);
             if (!root || !root.querySelectorAll || !event.data) return;
+            if (event.type === 'destroy' && root.lumenStop) root.lumenStop();
+            if (event.type !== 'create' && event.type !== 'visible') return;
             var items = event.data.results;
             var cards = root.querySelectorAll('.card');
             for (var i = 0; i < cards.length; i++) {
                 if (items[i] && !cards[i].classList.contains('lumen-hero'))
                     renderFeatured(cards[i], items[i], i, items.length);
             }
+            if (event.type === 'visible' && cards.length === items.length) rotate(root, cards, event.line);
         });
     }
 
@@ -216,9 +369,19 @@
 
         function apply() {
             document.body.classList.toggle('lumen-ui', themeEnabled());
+            document.body.classList.toggle('lumen-acrylic', themeEnabled() && enabled(acrylicKey));
+        }
+        function refreshHome() {
+            var screens = app.Activity && typeof app.Activity.all === 'function' && app.Activity.all();
+            if (Array.isArray(screens)) screens.forEach(function (screen) {
+                if (screen.component === 'main' && screen.activity &&
+                    typeof screen.activity.refresh === 'function') screen.activity.refresh();
+            });
         }
 
         addHomeBanner();
+        watchInput();
+        addQuickAccess();
 
         app.SettingsApi.addComponent({
             component: 'lumen_ui', name: 'Lumen',
@@ -228,14 +391,19 @@
             component: 'lumen_ui',
             param: {name: key, type: 'trigger', 'default': true},
             field: {name: 'Оформление Lumen', description: 'Оформление главной, каталога и карточек. При переключении главная обновится.'},
-            onChange: function () {
-                apply();
-                var screens = app.Activity && typeof app.Activity.all === 'function' && app.Activity.all();
-                if (Array.isArray(screens)) screens.forEach(function (screen) {
-                    if (screen.component === 'main' && screen.activity &&
-                        typeof screen.activity.refresh === 'function') screen.activity.refresh();
-                });
-            }
+            onChange: function () { apply(); refreshHome(); }
+        });
+        app.SettingsApi.addParam({
+            component: 'lumen_ui',
+            param: {name: motionKey, type: 'trigger', 'default': true},
+            field: {name: 'Автосмена баннера', description: 'Менять фильм примерно раз в семь секунд, пока никто не листает.'},
+            onChange: refreshHome
+        });
+        app.SettingsApi.addParam({
+            component: 'lumen_ui',
+            param: {name: acrylicKey, type: 'trigger', 'default': true},
+            field: {name: 'Поверхности Acrylic', description: 'Мягкий фон и полупрозрачные панели.'},
+            onChange: apply
         });
         apply();
     }

@@ -149,3 +149,36 @@ test('older localized lists work, and an unavailable Watching Now falls back to 
         assert.equal(r[0].params.scroll.horizontal,false);
     });
 });
+
+test('native Continue row follows the banner and preserves metadata, progress, and other row order', () => {
+    const f = fixture(true);
+    const movie={id:1,title:'Film',release_date:'2026-01-02',backdrop_path:'/film.jpg'};
+    const general={title:'New',results:[movie]};
+    const collections={title:'Collections',results:[movie]};
+    const progress={id:5,name:'Series',viewed:42,params:{style:{name:'wide'}}};
+    const resume={row_name:'continue_watch',title:'Continue',results:[progress]};
+    const rows=[general,collections,resume];
+    f.window.Lampa.Api={main(params, complete){ complete(rows); }};
+    f.run();
+    f.window.Lampa.Api.main({component:'main'}, result => {
+        assert.equal(result.length,4);
+        assert.equal(result[0].params.type,'lumen-hero');
+        assert.equal(result[1],resume);
+        assert.equal(result[1].results[0],progress);
+        assert.equal(result[2],general);
+        assert.equal(result[3],collections);
+        assert.equal(rows[2],resume);
+    });
+});
+
+test('Acrylic is independently reversible', () => {
+    const f = fixture(true);
+    let acrylic=true;
+    f.window.Lampa.Storage.get=(key, fallback)=>key==='lumen_acrylic'?acrylic:fallback;
+    f.run();
+    assert.ok(f.classes.has('lumen-acrylic'));
+    acrylic=false;
+    f.params.find(p=>p.param.name==='lumen_acrylic').onChange();
+    assert.ok(f.classes.has('lumen-ui'));
+    assert.ok(!f.classes.has('lumen-acrylic'));
+});
