@@ -182,3 +182,16 @@ test('Acrylic is independently reversible', () => {
     assert.ok(f.classes.has('lumen-ui'));
     assert.ok(!f.classes.has('lumen-acrylic'));
 });
+
+test('Mica can be disabled without turning off Acrylic or the base theme', () => {
+    const f = fixture(true);
+    let mica=true;
+    f.window.Lampa.Storage.get=(key, fallback)=>key==='lumen_mica'?mica:fallback;
+    f.run();
+    assert.ok(f.classes.has('lumen-mica'));
+    mica=false;
+    f.params.find(p=>p.param.name==='lumen_mica').onChange();
+    assert.ok(f.classes.has('lumen-ui'));
+    assert.ok(f.classes.has('lumen-acrylic'));
+    assert.ok(!f.classes.has('lumen-mica'));
+});
