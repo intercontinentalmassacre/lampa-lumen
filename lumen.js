@@ -1,4 +1,4 @@
-/* Lumen for Lampa v0.5.5 | Showoff controls are ready without leaving Home. */
+/* Lumen for Lampa v0.5.6 | A clearer resume entry for Showoff. */
 (function () {
     'use strict';
     var app = window.Lampa;
@@ -98,6 +98,8 @@
         "@media(min-width:851px) and (max-width:1099px){body.lumen-ui.lumen-home .head__action.lumen-showoff-shortcut{width:2.4em;padding:0;justify-content:center}body.lumen-ui.lumen-home .head__action.lumen-showoff-shortcut span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}}",
         "body.lumen-ui .full-start-new__buttons .showoff--main{padding-inline:.76em;white-space:nowrap}",
         "body.lumen-ui .full-start-new__buttons .showoff--main span{display:inline}",
+        "body.lumen-ui .full-start__button.showoff--resume-card:not(.focus):not(.hover) span{color:var(--lu-focus)}",
+        "body.lumen-ui .full-start__button.showoff--resume-card span{font-variant-numeric:tabular-nums}",
         ".head__action .lumen-search-label{display:none}",
         "@media(min-width:851px){body.lumen-ui.lumen-home .head__action.open--search:not(.hide){order:-1;gap:.44em;width:auto;padding:0 .72em}body.lumen-ui.lumen-home .head__action.open--search svg{width:1.04em;height:1.04em;flex:none}body.lumen-ui.lumen-home .head__action .lumen-search-label{display:inline;font-size:.77em;font-weight:650;white-space:nowrap}}",
         "body.lumen-ui .head__action.lumen-shortcut[hidden]{display:none}",
