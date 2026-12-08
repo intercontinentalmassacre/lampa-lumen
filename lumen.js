@@ -1,4 +1,4 @@
-/* Lumen for Lampa v0.5.3 | Consistent episode, search and Showoff navigation surfaces. */
+/* Lumen for Lampa v0.5.4 | Consistent episode, search and Showoff navigation surfaces. */
 (function () {
     'use strict';
     var app = window.Lampa;
@@ -68,6 +68,7 @@
         "body.lumen-ui .menu__item.focus .menu__ico [stroke],body.lumen-ui .menu__item.hover .menu__ico [stroke]{stroke:currentColor}",
         "body.lumen-ui .settings-param.focus,body.lumen-ui .selectbox-item.focus,body.lumen-ui .torrent-item.focus,body.lumen-ui .torrent-serial.focus,body.lumen-ui .card-episode.focus{background:var(--lu-surface);color:var(--lu-ink);box-shadow:inset 0 0 0 .16em var(--lu-focus)}",
         "body.lumen-ui .player-panel .selector.focus,body.lumen-ui .player-panel-iptv-item.focus{outline:.16em solid var(--lu-focus);outline-offset:.13em}",
+        "body.lumen-ui .settings-param.focus,body.lumen-ui .selectbox-item.focus{outline:none}",
         "body.lumen-ui .settings-param.focus:before,body.lumen-ui .selectbox-item.focus:before{border-color:transparent}",
         "@media (max-width:720px){body.lumen-ui .full-start-new__title,body.lumen-ui .full-start__title{font-size:2.55em}body.lumen-ui .full-start-new__description{width:100%}body.lumen-ui .items-line__title{font-size:1.45em}body.lumen-ui .navigation-bar{padding-bottom:max(.65em,env(safe-area-inset-bottom))}}",
         "body:not(.lumen-ui) .items-line--type-lumen-hero{display:none}",
@@ -117,7 +118,7 @@
         "/* Shared controls: Fluent-like inset edge, Xbox-green primary and remote focus. */",
         "body.lumen-ui .full-start__button,body.lumen-ui .simple-button,body.lumen-ui .head__action,body.lumen-ui .showoff-tv-tool{border-radius:.55em;font-weight:625}",
         "body.lumen-ui.lumen-mica .full-start__button:not(.button--play):not(.view--online):not(.view--play):not(.focus):not(.hover),body.lumen-ui.lumen-mica .simple-button:not(.focus):not(.hover),body.lumen-ui.lumen-mica .head__action:not(.focus):not(.hover),body.lumen-ui.lumen-mica .showoff-tv-tool:not(.active):not(.focus):not(.hover){background:linear-gradient(180deg,rgba(234,246,249,.10),rgba(234,246,249,.055));box-shadow:inset 0 0 0 1px var(--lu-stroke),0 1px 3px rgba(0,0,0,.24);color:var(--lu-ink)}",
-        "body.lumen-ui .menu__item.focus,body.lumen-ui .head__action.focus,body.lumen-ui .full-start__button.focus,body.lumen-ui .simple-button.focus,body.lumen-ui .showoff-tv-tool.focus,body.lumen-ui .settings-param.focus,body.lumen-ui .selectbox-item.focus{outline:.14em solid var(--lu-focus);outline-offset:.14em}",
+        "body.lumen-ui .menu__item.focus,body.lumen-ui .head__action.focus,body.lumen-ui .full-start__button.focus,body.lumen-ui .simple-button.focus,body.lumen-ui .showoff-tv-tool.focus{outline:.14em solid var(--lu-focus);outline-offset:.14em}",
         "body.lumen-ui .settings-param,body.lumen-ui .selectbox-item{border-radius:.52em}",
         "body.lumen-ui .settings-param__name,body.lumen-ui .selectbox-item__title{font-weight:620}",
         "/* Native search keyboard and source chooser share the same focus as Showoff. */",
