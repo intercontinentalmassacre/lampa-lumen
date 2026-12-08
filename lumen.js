@@ -1,10 +1,15 @@
-/* Lumen for Lampa v0.5.1 | Compact Home and film details. */
+/* Lumen for Lampa v0.5.2 | Readable years and softer detail panels. */
 (function () {
     'use strict';
     var app = window.Lampa;
     if (!app || window.lumenLampa) return;
     window.lumenLampa = true;
     var key = 'lumen_ui_enabled', motionKey = 'lumen_hero_rotate', acrylicKey = 'lumen_acrylic', micaKey = 'lumen_mica';
+    var stableActions = ['button--book', 'button--reaction', 'button--subscribe', 'button--options',
+        'button--comments', 'button--discuss', 'view--comments', 'view--discuss', 'button--star']
+        .map(function (name) { return 'body.lumen-ui .full-start-new__buttons .full-start__button.' + name +
+            ',body.lumen-ui .full-start__buttons .full-start__button.' + name; }).join(',');
+    var stableLabels = stableActions.split(',').map(function (selector) { return selector + '>span'; }).join(',');
     var css = [
         "/* Surface tokens, dark-room readability, and reversible scoping. */",
         "body.lumen-ui{--lu-base:#101412;--lu-rail:#151c18;--lu-panel:#1c2720;--lu-surface:#253229;--lu-edge:#45544a;--lu-ink:#f4f8f3;--lu-muted:#b1c1b6;--lu-focus:#a9ef72;--lu-onfocus:#11220c;--lu-radius:.74em;--lu-shade:0 .55em 1.65em rgba(0,0,0,.4);background:var(--lu-base)!important;color:var(--lu-ink);color-scheme:dark;accent-color:var(--lu-focus);caret-color:var(--lu-focus)}",
@@ -32,7 +37,8 @@
         "body.lumen-ui .card__view:after{transition:border-color 150ms ease}",
         "body.lumen-ui .card.focus .card__view:after,body.lumen-ui .card.hover .card__view:after{inset:-.2em;border:.17em solid var(--lu-focus);border-radius:.95em;z-index:5;pointer-events:none}",
         "body.lumen-ui .card.hover:not(.focus) .card__view:after{border-color:var(--lu-muted)}",
-        "body.lumen-ui .card__age,body.lumen-ui .card__vote{background:var(--lu-base);color:var(--lu-ink)}",
+        "body.lumen-ui .card__age{background:transparent;color:var(--lu-muted);opacity:1;font-variant-numeric:tabular-nums}",
+        "body.lumen-ui .card__vote{background:var(--lu-base);color:var(--lu-ink)}",
         "body.lumen-ui .full-start-new__title,body.lumen-ui .full-start__title{font-weight:720;letter-spacing:-.035em;line-height:1.08;overflow-wrap:anywhere;-webkit-line-clamp:2;line-clamp:2}",
         "body.lumen-ui .full-start-new__description,body.lumen-ui .full-start__descr{color:var(--lu-ink);font-weight:400;line-height:1.55;max-width:70ch;text-shadow:0 1px 8px #000}",
         "body.lumen-ui .full-start-new__details,body.lumen-ui .full-start__tags,body.lumen-ui .full-start__title-original{color:var(--lu-muted)}",
@@ -102,8 +108,11 @@
         "body.lumen-ui.lumen-mica.black--style .settings__content{background:var(--lu-mica)!important}",
         "body.lumen-ui.lumen-mica .wrap__left{box-shadow:inset -1px 0 var(--lu-stroke)}",
         "/* Acrylic-inspired transient surfaces use blur only when the engine supports it. */",
-        "body.lumen-ui.lumen-acrylic{--lu-glass:rgba(36,47,55,.97);--lu-glass-line:rgba(232,246,250,.16)}",
+        "body.lumen-ui.lumen-acrylic{--lu-glass:rgba(36,47,55,.97);--lu-glass-detail:rgba(33,45,52,.94);--lu-glass-line:rgba(232,246,250,.16)}",
         "body.lumen-ui.lumen-acrylic .selectbox__content,body.lumen-ui.lumen-acrylic .modal__content,body.lumen-ui.lumen-acrylic .noty__body{background:linear-gradient(146deg,rgba(218,237,250,.09),transparent 56%),var(--lu-glass)!important;box-shadow:inset 0 0 0 1px var(--lu-glass-line),var(--lu-shade)}",
+        "body.lumen-ui.lumen-acrylic .full-descr{background:linear-gradient(146deg,rgba(218,237,250,.1),transparent 62%),var(--lu-glass-detail);box-shadow:inset 0 0 0 1px var(--lu-glass-line)}",
+        "body.lumen-ui.lumen-acrylic .items-line .full-person.selector:not(.focus){background:linear-gradient(146deg,rgba(218,237,250,.08),transparent 65%),var(--lu-glass-detail)}",
+        "@supports ((backdrop-filter:blur(12px)) or (-webkit-backdrop-filter:blur(12px))){body.lumen-ui.lumen-acrylic{--lu-glass-detail:rgba(33,45,52,.81)}body.lumen-ui.lumen-acrylic .full-descr{-webkit-backdrop-filter:blur(12px) saturate(110%);backdrop-filter:blur(12px) saturate(110%)}}",
         "@supports ((backdrop-filter:blur(16px)) or (-webkit-backdrop-filter:blur(16px))){body.lumen-ui.lumen-acrylic{--lu-glass:rgba(33,44,52,.83)}body.lumen-ui.lumen-acrylic .selectbox__content,body.lumen-ui.lumen-acrylic .modal__content{-webkit-backdrop-filter:blur(16px) saturate(115%);backdrop-filter:blur(16px) saturate(115%)}}",
         "/* Shared controls: Fluent-like inset edge, Xbox-green primary and remote focus. */",
         "body.lumen-ui .full-start__button,body.lumen-ui .simple-button,body.lumen-ui .head__action,body.lumen-ui .showoff-tv-tool{border-radius:.55em;font-weight:625}",
@@ -119,6 +128,9 @@
         "body.lumen-ui .full-start-new__left{margin:0;width:clamp(7.7em,15vw,13em)}",
         "body.lumen-ui .full-start-new__poster{border-radius:.8em;box-shadow:0 .7em 1.65em rgba(0,0,0,.28)}",
         "body.lumen-ui .full-start-new__right{min-width:0;margin:0;padding:0;max-width:49em;text-shadow:0 1px .45em rgba(12,19,23,.78)}",
+        ".full-start-new__head .lumen-release-date{display:none}",
+        "body.lumen-ui .full-start-new__head .lumen-release-date{display:inline}",
+        "body.lumen-ui .full-start-new__head .lumen-release-year,body.lumen-ui .full-descr__details .lumen-duplicate-info{display:none}",
         "body.lumen-ui .full-start-new__head{font-size:.96em;font-weight:570;margin:0 0 .45em}",
         "body.lumen-ui .full-start-new__title,body.lumen-ui .full-start-new__title.twolines{font-size:clamp(1.86em,4.7vw,4.55em);line-height:1.04;margin:0 0 .2em;text-wrap:balance}",
         "body.lumen-ui .full-start-new__tagline{font-size:1.1em;color:var(--lu-muted);margin:.55em 0 .75em;line-height:1.38}",
@@ -130,9 +142,13 @@
         "body.lumen-ui .full-start-new__buttons{flex-wrap:wrap;overflow:visible;margin-top:.65em;gap:.4em;text-shadow:none}",
         "body.lumen-ui .full-start-new__buttons .full-start__button{margin:0;min-height:2.9em}",
         "body.lumen-ui .full-start-new__buttons .button--play:not(.hide){padding-inline:.94em}",
+        stableActions + "{position:relative;width:3.05em;min-width:3.05em;max-width:3.05em;padding-inline:0;flex:none;justify-content:center}",
+        stableLabels + "{display:block!important;position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;pointer-events:none}",
         "body.lumen-ui .full-start-new__buttons .button--play span{display:inline}",
         "body.lumen-ui .full-descr{margin:0 1.5em;padding:1.2em 1.4em;background:var(--lu-rail);border-radius:.8em;box-shadow:inset 0 0 0 1px rgba(227,243,247,.11)}",
         "body.lumen-ui .full-descr__left{min-width:0}",
+        "body.lumen-ui .full-descr__tags,body.lumen-ui .full-descr__text>br:last-child,body.lumen-ui .full-descr__text>br:nth-last-child(2){display:none}",
+        "body.lumen-ui .full-descr__details.lumen-details-empty{display:none}",
         "body.lumen-ui .full-descr__text{font-size:1.06em;line-height:1.58;font-weight:420;width:auto;max-width:70ch}",
         "body.lumen-ui .full-descr__details{margin:.65em 0 0;gap:.8em 1.25em}",
         "body.lumen-ui .full-descr__details>*,body.lumen-ui .full-descr__details .full-descr__info{margin:0}",
@@ -440,6 +456,47 @@
         }
     }
 
+    function consolidateFilmMeta() {
+        if (!app.Listener || typeof app.Listener.follow !== 'function') return;
+        app.Listener.follow('full', function (event) {
+            var movie = event.data && event.data.movie;
+            if (event.type !== 'complite' || !movie || !event.body) return;
+            var root = event.body.querySelector ? event.body : event.body[0];
+            if (!root || !root.querySelector) return;
+            var firstDate = String(movie.release_date || movie.first_air_date || '');
+            var head = root.querySelector('.full-start-new__head');
+            if (!head || head.classList.contains('hide') || head.querySelector('.lumen-release-date')) return;
+
+            var details = root.querySelector('.full-descr__details');
+            if (!details) return;
+            var year = head.firstElementChild;
+            var topCountry = (head.textContent || '').replace(/^\s*\d{4}\s*,?\s*/, '');
+            var countries = details.querySelector('.full--countries');
+            var countryValue = countries && countries.querySelector('.full-descr__info-body');
+            function countriesKey(str) {
+                return str.split(/[|,]/).map(function (name) { return name.trim(); }).filter(Boolean).join('|');
+            }
+            if (countryValue && countriesKey(topCountry) &&
+                countriesKey(topCountry) === countriesKey(countryValue.textContent))
+                countries.classList.add('lumen-duplicate-info');
+
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(firstDate) || !year ||
+                year.textContent.trim() !== firstDate.slice(0, 4)) return;
+            var dateRow = details.querySelector('.full-descr__info:first-child');
+            var dateValue = dateRow && dateRow.querySelector('.full-descr__info-body');
+            var text = dateValue && dateValue.textContent.trim();
+            if (!text || text === year.textContent.trim()) return;
+            var date = document.createElement('span');
+            date.className = 'lumen-release-date';
+            date.textContent = text;
+            head.insertBefore(date, year.nextSibling);
+            year.classList.add('lumen-release-year');
+            dateRow.classList.add('lumen-duplicate-info');
+            if (!details.querySelector('.full-descr__info:not(.lumen-duplicate-info)'))
+                details.classList.add('lumen-details-empty');
+        });
+    }
+
     function init() {
         if (document.getElementById('lumen-ui-style')) return;
         var style = document.createElement('style');
@@ -461,6 +518,7 @@
         }
 
         addHomeBanner();
+        consolidateFilmMeta();
         watchInput();
         addQuickAccess();
 
@@ -483,7 +541,7 @@
         app.SettingsApi.addParam({
             component: 'lumen_ui',
             param: {name: acrylicKey, type: 'trigger', 'default': true},
-            field: {name: 'Всплывающие панели Acrylic', description: 'Полупрозрачные окна и списки.'},
+            field: {name: 'Панели Acrylic', description: 'Полупрозрачные окна, списки и панели карточки.'},
             onChange: apply
         });
         app.SettingsApi.addParam({
