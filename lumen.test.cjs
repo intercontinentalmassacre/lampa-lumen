@@ -99,18 +99,26 @@ test('if catalog has no eligible backdrop the native rows are unchanged', () => 
     f.window.Lampa.Api.main({component:'main'}, result => assert.equal(result, rows));
 });
 
-test('theme toggle asks Lampa to rebuild home, not a movie or player', () => {
+test('theme and auto-rotation can change without fetching or refreshing any loaded screen', () => {
     const f = fixture(true);
-    let home = 0, movie = 0;
-    f.window.Lampa.Activity = {all: () => [
-        {component:'main',activity:{refresh(){home++;}}},
-        {component:'full',activity:{refresh(){movie++;}}}
-    ]};
+    let reloads = 0, requests = 0, enabled = true, motion = true;
+    const app = f.window.Lampa;
+    app.Storage.get = (key, fallback) => key === 'lumen_ui_enabled' ? enabled
+        : key === 'lumen_hero_rotate' ? motion : fallback;
+    app.Activity = {all: () => ['main','main','full'].map(component => ({
+        component, activity: {refresh() { reloads++; }}
+    }))};
+    app.Api = {main(params, complete) { requests++; complete([]); }};
     f.run();
-    f.storage.value = false;
-    f.params[0].onChange();
-    assert.equal(home, 1);
-    assert.equal(movie, 0);
+    const theme = f.params.find(p => p.param.name === 'lumen_ui_enabled');
+    const rotate = f.params.find(p => p.param.name === 'lumen_hero_rotate');
+    enabled = false; theme.onChange();
+    assert.equal(f.classes.has('lumen-ui'), false);
+    enabled = true; theme.onChange();
+    assert.equal(f.classes.has('lumen-ui'), true);
+    motion = false; if (rotate.onChange) rotate.onChange();
+    assert.equal(reloads, 0);
+    assert.equal(requests, 0);
 });
 
 test('spotlight prefers the native Watching Now row and takes at most four distinct films', () => {

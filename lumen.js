@@ -1,4 +1,4 @@
-/* Lumen for Lampa v0.5.7 | Windows 11-inspired Mica, surfaces and focus. */
+/* Lumen for Lampa v0.5.8 | Non-blocking theme switches and lighter Home artwork. */
 (function () {
     'use strict';
     var app = window.Lampa;
@@ -320,6 +320,7 @@
         function schedule() { if (!stopped) timer = window.setTimeout(advance, 7000); }
         function advance() {
             if (stopped) return;
+            if (!document.documentElement.contains(root)) return root.lumenStop();
             if (!themeEnabled() || !enabled(motionKey) || (reduced && reduced.matches) ||
                 document.hidden || document.body.classList.contains('no--animation') ||
                 !onHome() || !root.closest('.activity--active')) return schedule();
@@ -482,12 +483,17 @@
 
         var image = document.createElement('img');
         if (index) image.loading = 'lazy';
+        image.decoding = 'async';
         image.className = 'lumen-hero__art';
         image.alt = '';
         image.onerror = function () { image.remove(); };
         var raw = data.background_image;
         if (typeof data.backdrop_path === 'string' && /^\/[a-zA-Z0-9._-]+$/.test(data.backdrop_path) &&
-            typeof app.Api.img === 'function') raw = app.Api.img(data.backdrop_path, 'w1280');
+            typeof app.Api.img === 'function') {
+            var width = window.innerWidth;
+            // Do not decode a 1280px image on small viewport/TV WebViews.
+            raw = app.Api.img(data.backdrop_path, width && width <= 1366 ? 'w780' : 'w1280');
+        }
         if (typeof raw === 'string' && /^https?:\/\//i.test(raw)) {
             image.src = raw;
             card.appendChild(image);
@@ -574,14 +580,6 @@
             document.body.classList.toggle('lumen-acrylic', themeEnabled() && enabled(acrylicKey));
             document.body.classList.toggle('lumen-mica', themeEnabled() && enabled(micaKey));
         }
-        function refreshHome() {
-            var screens = app.Activity && typeof app.Activity.all === 'function' && app.Activity.all();
-            if (Array.isArray(screens)) screens.forEach(function (screen) {
-                if (screen.component === 'main' && screen.activity &&
-                    typeof screen.activity.refresh === 'function') screen.activity.refresh();
-            });
-        }
-
         addHomeBanner();
         consolidateFilmMeta();
         watchInput();
@@ -594,14 +592,13 @@
         app.SettingsApi.addParam({
             component: 'lumen_ui',
             param: {name: key, type: 'trigger', 'default': true},
-            field: {name: 'Оформление Lumen', description: 'Оформление главной, каталога и карточек. При переключении главная обновится.'},
-            onChange: function () { apply(); refreshHome(); }
+            field: {name: 'Оформление Lumen', description: 'Меняет оформление без перезагрузки каталога. Если витрины ещё нет, она появится при следующей загрузке главной.'},
+            onChange: apply
         });
         app.SettingsApi.addParam({
             component: 'lumen_ui',
             param: {name: motionKey, type: 'trigger', 'default': true},
-            field: {name: 'Автосмена баннера', description: 'Менять фильм примерно раз в семь секунд, пока никто не листает.'},
-            onChange: refreshHome
+            field: {name: 'Автосмена баннера', description: 'Менять фильм примерно раз в семь секунд, пока никто не листает.'}
         });
         app.SettingsApi.addParam({
             component: 'lumen_ui',
