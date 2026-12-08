@@ -227,3 +227,14 @@ test('late Showoff registration updates Home shortcuts without resetting header 
         assert.deepEqual(appended,expected);
     }
 });
+
+test('Mica restyles persistent surfaces without taking over reorder indicators or requiring blur', () => {
+    const f = fixture(true);
+    f.run();
+    const sheet = f.styles[0].textContent;
+    assert.match(sheet, /\.lumen-mica \.menu__item\.active:not\(\.traverse\):after/);
+    assert.doesNotMatch(sheet, /\.lumen-mica \.menu__item\.traverse:after/);
+    assert.match(sheet, /\.lumen-mica:not\(\.lumen-acrylic\) \.full-descr/);
+    assert.match(sheet, /\.lumen-mica \.search-box\{background:var\(--lu-mica-canvas\)/);
+    assert.doesNotMatch(sheet, /\.lumen-mica[^{}]*\{[^}]*backdrop-filter:/);
+});
