@@ -1,4 +1,4 @@
-/* Lumen for Lampa v0.5.2 | Readable years and softer detail panels. */
+/* Lumen for Lampa v0.5.3 | Consistent episode, search and Showoff navigation surfaces. */
 (function () {
     'use strict';
     var app = window.Lampa;
@@ -94,7 +94,7 @@
         "body.lumen-ui.lumen-home .head__action.lumen-shortcut{gap:.44em;width:auto;padding:0 .72em;white-space:nowrap}",
         "body.lumen-ui .head__action.lumen-shortcut span{font-size:.77em;font-weight:650}",
         "body.lumen-ui .head__action.lumen-shortcut svg{width:1.04em;height:1.04em;flex:none}",
-        "@media(max-width:1099px){body.lumen-ui.lumen-home .head__action.lumen-showoff-shortcut{display:none}}",
+        "@media(min-width:851px) and (max-width:1099px){body.lumen-ui.lumen-home .head__action.lumen-showoff-shortcut{width:2.4em;padding:0;justify-content:center}body.lumen-ui.lumen-home .head__action.lumen-showoff-shortcut span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}}",
         "body.lumen-ui .full-start-new__buttons .showoff--main{padding-inline:.76em;white-space:nowrap}",
         "body.lumen-ui .full-start-new__buttons .showoff--main span{display:inline}",
         ".head__action .lumen-search-label{display:none}",
@@ -120,6 +120,25 @@
         "body.lumen-ui .menu__item.focus,body.lumen-ui .head__action.focus,body.lumen-ui .full-start__button.focus,body.lumen-ui .simple-button.focus,body.lumen-ui .showoff-tv-tool.focus,body.lumen-ui .settings-param.focus,body.lumen-ui .selectbox-item.focus{outline:.14em solid var(--lu-focus);outline-offset:.14em}",
         "body.lumen-ui .settings-param,body.lumen-ui .selectbox-item{border-radius:.52em}",
         "body.lumen-ui .settings-param__name,body.lumen-ui .selectbox-item__title{font-weight:620}",
+        "/* Native search keyboard and source chooser share the same focus as Showoff. */",
+        "body.lumen-ui .search__body{color:var(--lu-ink)}",
+        "body.lumen-ui .search__input,body.lumen-ui .settings-input__input{border-bottom-color:var(--lu-edge)}",
+        "body.lumen-ui .settings-input__content{background:var(--lu-rail);color:var(--lu-ink)}",
+        "body.lumen-ui.lumen-acrylic .settings-input__content{background:linear-gradient(146deg,rgba(218,237,250,.09),transparent 56%),var(--lu-glass);box-shadow:inset 0 0 0 1px var(--lu-glass-line),var(--lu-shade)}",
+        "body.lumen-ui .search-source.active:not(.focus){box-shadow:inset 0 0 0 1px var(--lu-edge)}",
+        "body.lumen-ui .search-source.focus,body.lumen-ui .search-history-key.focus{outline:.14em solid var(--lu-focus);outline-offset:.1em}",
+        "body.lumen-ui .search-source.focus .search-source__count{background:rgba(17,34,12,.13);color:var(--lu-onfocus)}",
+        "body.lumen-ui .selectbox-item.selected:not(.nomark):after,body.lumen-ui .selectbox-item.picked:after,body.lumen-ui .selectbox-item--checked .selectbox-item__checkbox:after{border-color:var(--lu-focus)}",
+        "/* A native episode shows its name before it receives focus. */",
+        "body.lumen-ui .full-episode__img,body.lumen-ui .full-episode__img img,body.lumen-ui .full-episode__body{border-radius:var(--lu-radius)}",
+        "body.lumen-ui .full-episode__img img{object-fit:cover}",
+        "body.lumen-ui .full-episode--small:not(.full-episode--next):not(.full-episode--wath-all) .full-episode__body,body.lumen-ui .card-episode .full-episode__body{display:flex;padding:.7em .8em;justify-content:flex-end;color:var(--lu-ink);background:linear-gradient(0deg,rgba(13,20,24,.98),rgba(13,20,24,.86) 32%,rgba(13,20,24,.16) 81%,transparent)}",
+        "body.lumen-ui .full-episode__name{font-size:1.04em;font-weight:650;line-height:1.25}",
+        "body.lumen-ui .full-episode__num{margin:0 0 .28em;font-size:1.03em;font-weight:700;font-variant-numeric:tabular-nums}",
+        "body.lumen-ui .full-episode__date{margin-top:.25em;font-size:.81em;color:var(--lu-muted)}",
+        "body.lumen-ui .full-episode__viewed{background:var(--lu-rail);color:var(--lu-focus);padding:.26em;border-radius:.38em}",
+        "body.lumen-ui .full-episode.focus:after,body.lumen-ui .card-episode.focus .full-episode:after{inset:-.13em;border:.17em solid var(--lu-focus);border-radius:.91em}",
+        "body.lumen-ui .card-episode.focus{outline:none;box-shadow:none}",
         "/* Film detail uses Lampa's own media, description, actors and action elements. */",
         "body.lumen-ui .full-start__background{left:0;width:100%;height:clamp(23em,67vh,38em);top:-1em;object-fit:cover;object-position:68% 32%;-webkit-mask-image:radial-gradient(ellipse at 83% 30%,#000 8%,rgba(0,0,0,.85) 38%,transparent 72%);mask-image:radial-gradient(ellipse at 83% 30%,#000 8%,rgba(0,0,0,.85) 38%,transparent 72%)}",
         "body.lumen-ui .full-start__background.loaded:not(.dim){opacity:.53}",
@@ -271,7 +290,8 @@
         function advance() {
             if (stopped) return;
             if (!themeEnabled() || !enabled(motionKey) || (reduced && reduced.matches) ||
-                document.hidden || !onHome() || !root.closest('.activity--active')) return schedule();
+                document.hidden || document.body.classList.contains('no--animation') ||
+                !onHome() || !root.closest('.activity--active')) return schedule();
             var bounds = rail.getBoundingClientRect();
             if (bounds.top < 0 || bounds.bottom > window.innerHeight + 1) return schedule();
             var ctl = app.Controller;
@@ -321,6 +341,7 @@
             el.classList.add('lumen-shortcut');
             el.setAttribute('role', 'button');
             el.setAttribute('aria-label', label);
+            el.setAttribute('title', label);
             var text = document.createElement('span');
             text.textContent = label;
             el.appendChild(text);
