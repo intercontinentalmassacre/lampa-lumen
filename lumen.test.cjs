@@ -195,3 +195,35 @@ test('Mica can be disabled without turning off Acrylic or the base theme', () =>
     assert.ok(f.classes.has('lumen-acrylic'));
     assert.ok(!f.classes.has('lumen-mica'));
 });
+
+test('late Showoff registration updates Home shortcuts without resetting header focus', () => {
+    const extract = src.slice(src.indexOf('    function addQuickAccess()'), src.indexOf('    function addHomeBanner()'));
+    for (const [first, iptv, screen, expected] of [
+        [false, false, 'head', ['ТВ','Showoff']],
+        [false, true, 'head', ['Showoff']],
+        [false, false, 'content', []],
+        [true, false, 'head', []],
+    ]) {
+        const controls = [], appended = [], listeners = {}, components = new Set(first ? ['showoff','showoff_tv'] : []);
+        const create = () => ({classList:{add(){},toggle(){}}, appendChild(){}, setAttribute(_,value){this.label=value;}});
+        const document = {createElement:create, body:create(), querySelector:()=>null};
+        const app = {
+            Head:{addIcon(){const el=create();controls.push(el);return el;}},
+            Listener:{follow:(key,cb)=>listeners[key]=cb},
+            Controller:{enabled:()=>({name:screen}),collectionAppend:el=>appended.push(el.label)},
+            Storage:{get:(_key,fallback)=>fallback},
+            Menu:{render:()=>({querySelector:selector=>iptv && selector.includes('iptv') ? {} : null})},
+            Component:{get:name=>components.has(name)},
+            Input:{edit(){}},
+        };
+        vm.runInNewContext(extract+';addQuickAccess();',{document,app,onHome:()=>true});
+        assert.deepEqual(controls.map(el=>el.hidden),[!first && !iptv,true,!first]);
+        components.add('showoff'); components.add('showoff_tv');
+        listeners.showoff({type:'other'});
+        assert.deepEqual(appended,[]);
+        listeners.showoff({type:'ready'});
+        listeners.showoff({type:'ready'});
+        assert.deepEqual(controls.map(el=>el.hidden),[false,true,false]);
+        assert.deepEqual(appended,expected);
+    }
+});

@@ -1,4 +1,4 @@
-/* Lumen for Lampa v0.5.4 | Consistent episode, search and Showoff navigation surfaces. */
+/* Lumen for Lampa v0.5.5 | Showoff controls are ready without leaving Home. */
 (function () {
     'use strict';
     var app = window.Lampa;
@@ -386,6 +386,19 @@
         }
         app.Listener.follow('activity', function (event) {
             if (event.type === 'start') refreshBar();
+        });
+        app.Listener.follow('showoff', function (event) {
+            if (!event || event.type !== 'ready') return;
+            var hidden = [tv, video].filter(function (button) { return button && button.hidden; });
+            refreshBar();
+            var ctl = app.Controller;
+            var active = ctl && typeof ctl.enabled === 'function' && ctl.enabled();
+            if (active && active.name === 'head' && typeof ctl.collectionAppend === 'function') {
+                // Add only newly visible controls without rebuilding or stealing header focus.
+                hidden.forEach(function (button) {
+                    if (!button.hidden && button.offsetParent !== null) ctl.collectionAppend(button);
+                });
+            }
         });
         refreshBar();
     }
